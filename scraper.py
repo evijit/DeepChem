@@ -1,7 +1,6 @@
 from bs4 import BeautifulSoup
 
 import scipy.interpolate
-import urllib2
 
 
 import requests
@@ -19,7 +18,7 @@ def scrape(name):
 	r  = requests.get(url)
 	data = r.text
 	soup = BeautifulSoup(data)
-	print name
+	print(name)
 
 	STRUCTFILE = 'NA'
 	MF = 'NA'
@@ -37,7 +36,7 @@ def scrape(name):
 		a = a_s[2]
 
 		try:
-			STRUCTFILE = urllib2.urlopen('http://webbook.nist.gov'+a['href']).read()
+			STRUCTFILE = requests.get('http://webbook.nist.gov'+a['href']).text
 		except: 
 			STRUCTFILE = 'NA'
 
@@ -120,6 +119,7 @@ def scrape(name):
 		FHL = "NA"
 
 	#Heat cap of liquid
+	rows = []
 	try:
 		rows = table[2].find_all('tr', {'class':'cal'})
 		TB = float(rows[0].find('td',{'class':'right-nowrap'}).text.split()[0])
@@ -224,12 +224,11 @@ def scrape(name):
 	return [name, MF, MW, CPV, CPL, FHG, FHL, TB, TF, TT, TC, PC, VC, RHOC, HVAP, HSUB , HFUS, SFUS, A, B, C, STRUCTFILE]
 
 
-f = open('compounds.txt', 'r')
-
-
-import csv
-writer = csv.writer(open('dataset.csv', 'w'))
-writer.writerow(['NAME', 'MF', 'MW', 'CPV', 'CPL', 'FHG', 'FHL', 'TB', 'TF', 'TT', 'TC', 'PC', 'VC', 'RHOC', 'HVAP', 'HSUB' , 'HFUS', 'SFUS', 'A' ,'B', 'C', 'STRUCTFILE'])
-for name in f:
-	row = scrape(chomp(name))
-	writer.writerow(row)
+if __name__ == '__main__':
+	import csv
+	with open('compounds.txt', 'r') as f, open('dataset.csv', 'w', newline='') as out:
+		writer = csv.writer(out)
+		writer.writerow(['NAME', 'MF', 'MW', 'CPV', 'CPL', 'FHG', 'FHL', 'TB', 'TF', 'TT', 'TC', 'PC', 'VC', 'RHOC', 'HVAP', 'HSUB' , 'HFUS', 'SFUS', 'A' ,'B', 'C', 'STRUCTFILE'])
+		for name in f:
+			row = scrape(chomp(name))
+			writer.writerow(row)
